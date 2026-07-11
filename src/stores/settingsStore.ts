@@ -4,8 +4,8 @@ import { getSettings, updateSettings } from "../lib/tauriApi";
 export type AppSettings = {
   autoCleanupInvalidItems: boolean;
   backupBeforeOperations: boolean;
-  showSystemItems: boolean;
-  showServicesAndTasks: boolean;
+  showServices: boolean;
+  showScheduledTasks: boolean;
   theme: string;
   language: string;
 };
@@ -22,8 +22,8 @@ export const useSettingsStore = create<SettingsState>((set) => ({
   settings: {
     autoCleanupInvalidItems: true,
     backupBeforeOperations: false,
-    showSystemItems: false,
-    showServicesAndTasks: false,
+    showServices: false,
+    showScheduledTasks: false,
     theme: "system",
     language: "zh-CN",
   },

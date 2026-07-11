@@ -1,5 +1,8 @@
 #![windows_subsystem = "windows"]
 
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
 mod admin_helper;
 mod app_paths;
 mod audit_log;
@@ -14,6 +17,7 @@ mod startup_approved;
 mod startup_editor;
 mod startup_folder;
 mod startup_scanner;
+mod system_startup;
 mod watcher;
 
 #[tauri::command]
@@ -24,6 +28,69 @@ fn is_elevated() -> bool {
 #[tauri::command]
 fn restart_as_admin() -> Result<(), String> {
     elevation::restart_as_admin().map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+fn reveal_path(path: String) -> Result<(), String> {
+    let path = resolve_local_path(&path)?;
+    let mut command = Command::new("explorer.exe");
+    if path.is_file() {
+        command.arg(format!("/select,{}", path.display()));
+    } else {
+        command.arg(&path);
+    }
+    command
+        .spawn()
+        .map(|_| ())
+        .map_err(|error| format!("failed to open File Explorer: {error}"))
+}
+
+fn resolve_local_path(value: &str) -> Result<PathBuf, String> {
+    let trimmed = value.trim().trim_matches('"');
+    if trimmed.is_empty() || trimmed.contains(['\r', '\n']) {
+        return Err("target path is empty or invalid".to_string());
+    }
+    let expanded = expand_windows_environment(trimmed);
+    let direct = PathBuf::from(&expanded);
+    if direct.exists() {
+        return direct
+            .canonicalize()
+            .map_err(|error| format!("failed to resolve target path: {error}"));
+    }
+
+    // Service ImagePath values can contain an unquoted executable followed by arguments.
+    let lower = expanded.to_ascii_lowercase();
+    for extension in [".exe", ".com", ".bat", ".cmd"] {
+        if let Some(end) = lower.find(extension).map(|index| index + extension.len()) {
+            let candidate = Path::new(expanded[..end].trim().trim_matches('"'));
+            if candidate.exists() {
+                return candidate
+                    .canonicalize()
+                    .map_err(|error| format!("failed to resolve target path: {error}"));
+            }
+        }
+    }
+    Err("target file or directory does not exist".to_string())
+}
+
+fn expand_windows_environment(value: &str) -> String {
+    let mut result = value.to_string();
+    let mut offset = 0;
+    while let Some(start_rel) = result[offset..].find('%') {
+        let start = offset + start_rel;
+        let Some(end_rel) = result[start + 1..].find('%') else {
+            break;
+        };
+        let end = start + 1 + end_rel;
+        let name = &result[start + 1..end];
+        let Ok(replacement) = std::env::var(name) else {
+            offset = end + 1;
+            continue;
+        };
+        result.replace_range(start..=end, &replacement);
+        offset = start + replacement.len();
+    }
+    result
 }
 
 #[tauri::command]
@@ -111,6 +178,7 @@ fn main() {
             cleanup_invalid_items,
             is_elevated,
             restart_as_admin,
+            reveal_path,
             enable_startup_item,
             disable_startup_item,
             add_startup_item,

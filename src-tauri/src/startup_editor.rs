@@ -14,6 +14,7 @@ use crate::managed_launch;
 use crate::settings;
 use crate::startup_approved::{self, StartupApprovedScope, StartupApprovedSource};
 use crate::startup_folder;
+use crate::system_startup;
 
 const HKCU_RUN: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 const HKCU_RUN_ONCE: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce";
@@ -197,6 +198,9 @@ fn maybe_export_backup_before_operation() -> Result<(), Box<dyn std::error::Erro
 }
 
 fn set_startup_enabled(id: &str, enabled: bool) -> Result<(), Box<dyn std::error::Error>> {
+    if id.starts_with("service:") || id.starts_with("task:") {
+        return system_startup::set_enabled(id, enabled);
+    }
     let target = EditableTarget::parse(id)?;
     let source = target.source();
     let item_name = target.name().to_string();

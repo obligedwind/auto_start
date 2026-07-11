@@ -50,8 +50,8 @@ pub fn restore_backup(path: String) -> Result<(), Box<dyn std::error::Error>> {
     settings::update_settings(settings::AppSettingsPatch {
         auto_cleanup_invalid_items: Some(snapshot.settings.auto_cleanup_invalid_items),
         backup_before_operations: Some(snapshot.settings.backup_before_operations),
-        show_system_items: Some(snapshot.settings.show_system_items),
-        show_services_and_tasks: Some(snapshot.settings.show_services_and_tasks),
+        show_services: Some(snapshot.settings.show_services),
+        show_scheduled_tasks: Some(snapshot.settings.show_scheduled_tasks),
         theme: Some(snapshot.settings.theme),
         language: Some(snapshot.settings.language),
     })?;

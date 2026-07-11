@@ -60,6 +60,11 @@ export function HeaderBar({ onAdd, title }: HeaderBarProps) {
           <option value="startup_folder">{text.sources.startupFolder}</option>
           <option value="managed">{text.sources.managed}</option>
           <option value="app_config_readonly">{text.sources.appConfigReadonly}</option>
+          <option value="service_system">{text.sources.serviceSystem}</option>
+          <option value="service_resource">{text.sources.serviceResource}</option>
+          <option value="service_third_party">{text.sources.serviceThirdParty}</option>
+          <option value="task_system">{text.sources.taskSystem}</option>
+          <option value="task_third_party">{text.sources.taskThirdParty}</option>
         </select>
         <button
           className="icon-button"

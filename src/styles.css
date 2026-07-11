@@ -44,7 +44,8 @@ button:disabled {
 .app-shell {
   display: grid;
   grid-template-columns: 232px minmax(0, 1fr);
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
 }
 
 .sidebar {
@@ -55,6 +56,8 @@ button:disabled {
   background: #202834;
   color: #f8fafc;
   padding: 18px 14px;
+  height: 100vh;
+  overflow: hidden;
 }
 
 .brand {
@@ -114,6 +117,8 @@ button:disabled {
   display: flex;
   min-width: 0;
   flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
 }
 
 .header-bar {
@@ -124,6 +129,7 @@ button:disabled {
   border-bottom: 1px solid #d8dee6;
   background: #ffffff;
   padding: 12px 22px;
+  flex: 0 0 auto;
 }
 
 .header-bar h1 {
@@ -225,6 +231,7 @@ button:disabled {
   flex-direction: column;
   gap: 14px;
   padding: 16px 18px;
+  overflow: auto;
 }
 
 .stats-strip {
@@ -273,6 +280,22 @@ button:disabled {
   border-color: #f2b8b5;
   background: #fff7f7;
   color: #b42318;
+}
+
+.permission-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.permission-banner button {
+  flex: 0 0 auto;
+  height: 28px;
+  border-radius: 5px;
+  background: #2f7f68;
+  color: #ffffff;
+  padding: 0 10px;
 }
 
 table {
@@ -340,6 +363,51 @@ tbody tr:hover {
   padding: 0 8px;
   font-size: 12px;
   font-weight: 650;
+}
+
+.risk-wrap {
+  position: relative;
+  display: inline-flex;
+  outline: none;
+}
+
+.risk-tooltip {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 8px);
+  right: 0;
+  display: none;
+  width: 330px;
+  border: 1px solid #d8dee6;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #485465;
+  padding: 11px 13px;
+  box-shadow: 0 12px 30px rgba(17, 24, 39, 0.18);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: normal;
+}
+
+.risk-tooltip strong,
+.risk-tooltip span {
+  display: block;
+}
+
+.risk-tooltip strong {
+  margin-bottom: 3px;
+  color: #111827;
+}
+
+.risk-tooltip ul {
+  margin: 7px 0 0;
+  padding-left: 18px;
+}
+
+.risk-wrap:hover .risk-tooltip,
+.risk-wrap:focus .risk-tooltip,
+.risk-wrap:focus-within .risk-tooltip {
+  display: block;
 }
 
 .status.on {
@@ -539,6 +607,108 @@ tbody tr:hover {
   border-color: #b42318 !important;
   background: #b42318 !important;
   color: #ffffff !important;
+}
+
+:root[data-theme="dark"] {
+  color: #dbe4ee;
+  background: #111827;
+}
+
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] .main-panel {
+  background: #111827;
+  color: #dbe4ee;
+}
+
+:root[data-theme="dark"] .sidebar {
+  border-color: #303b49;
+  background: #161d27;
+}
+
+:root[data-theme="dark"] .header-bar,
+:root[data-theme="dark"] .stat,
+:root[data-theme="dark"] .table-shell,
+:root[data-theme="dark"] .scan-banner,
+:root[data-theme="dark"] .setting-row,
+:root[data-theme="dark"] .dialog,
+:root[data-theme="dark"] .icon-button,
+:root[data-theme="dark"] .directory-actions button,
+:root[data-theme="dark"] .dialog-actions button,
+:root[data-theme="dark"] .row-actions button {
+  border-color: #344152;
+  background: #1b2430;
+  color: #dbe4ee;
+}
+
+:root[data-theme="dark"] .header-bar {
+  border-bottom-color: #344152;
+}
+
+:root[data-theme="dark"] .header-bar h1,
+:root[data-theme="dark"] .stat strong,
+:root[data-theme="dark"] .item-name,
+:root[data-theme="dark"] .setting-row strong,
+:root[data-theme="dark"] .dialog h2 {
+  color: #f4f7fb;
+}
+
+:root[data-theme="dark"] .stat span,
+:root[data-theme="dark"] .item-meta,
+:root[data-theme="dark"] .quiet,
+:root[data-theme="dark"] .setting-row small,
+:root[data-theme="dark"] .dialog p,
+:root[data-theme="dark"] .form-field span,
+:root[data-theme="dark"] .form-inline label,
+:root[data-theme="dark"] .path-cell,
+:root[data-theme="dark"] .command-cell {
+  color: #aab7c6;
+}
+
+:root[data-theme="dark"] .search-box,
+:root[data-theme="dark"] .source-filter,
+:root[data-theme="dark"] .setting-row select,
+:root[data-theme="dark"] .backup-restore-row input,
+:root[data-theme="dark"] .form-field input,
+:root[data-theme="dark"] .form-field select,
+:root[data-theme="dark"] .form-field textarea {
+  border-color: #465467;
+  background: #111827;
+  color: #e5edf5;
+}
+
+:root[data-theme="dark"] th {
+  background: #202b38;
+  color: #b9c5d3;
+}
+
+:root[data-theme="dark"] td {
+  border-bottom-color: #2c3847;
+}
+
+:root[data-theme="dark"] tbody tr:hover {
+  background: #202b38;
+}
+
+:root[data-theme="dark"] .status.off {
+  background: #303b49;
+  color: #c5d0dc;
+}
+
+:root[data-theme="dark"] .scan-banner.error,
+:root[data-theme="dark"] .form-error {
+  border-color: #7f3535;
+  background: #351d22;
+  color: #ffb4ad;
+}
+
+:root[data-theme="dark"] .risk-tooltip {
+  border-color: #465467;
+  background: #202b38;
+  color: #c5d0dc;
+}
+
+:root[data-theme="dark"] .risk-tooltip strong {
+  color: #f4f7fb;
 }
 
 @media (max-width: 1080px) {

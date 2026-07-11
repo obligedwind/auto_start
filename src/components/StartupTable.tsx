@@ -1,6 +1,7 @@
 import { AlertTriangle, ExternalLink, FilePenLine, Info, Power, Trash2 } from "lucide-react";
 import { useI18n, type Translation } from "../lib/i18n";
 import type { StartupItem } from "../stores/startupStore";
+import { revealPath } from "../lib/tauriApi";
 
 type StartupTableProps = {
   items: StartupItem[];
@@ -53,9 +54,23 @@ export function StartupTable({ items, onRemove, onToggleEnabled }: StartupTableP
               <td>{item.delaySeconds ? `${item.delaySeconds}s` : "-"}</td>
               <td>
                 {item.riskFlags.length ? (
-                  <span className="risk">
-                    <AlertTriangle size={14} />
-                    {item.riskFlags.length}
+                  <span className="risk-wrap" tabIndex={0}>
+                    <span
+                      aria-label={text.table.issueCount(item.riskFlags.length)}
+                      className="risk"
+                    >
+                      <AlertTriangle size={14} />
+                      {item.riskFlags.length}
+                    </span>
+                    <span className="risk-tooltip" role="tooltip">
+                      <strong>{text.table.issueTooltipTitle}</strong>
+                      <span>{text.table.issueTooltipIntro}</span>
+                      <ul>
+                        {item.riskFlags.map((flag) => (
+                          <li key={flag}>{riskFlagLabel(flag, text)}</li>
+                        ))}
+                      </ul>
+                    </span>
                   </span>
                 ) : (
                   <span className="quiet">{text.table.ok}</span>
@@ -71,17 +86,26 @@ export function StartupTable({ items, onRemove, onToggleEnabled }: StartupTableP
                   >
                     <Power size={15} />
                   </button>
-                  <button disabled={!item.editable} title={text.table.editLater} type="button">
+                  <button
+                    disabled={!item.editable || isSystemManaged(item)}
+                    title={text.table.editLater}
+                    type="button"
+                  >
                     <FilePenLine size={15} />
                   </button>
-                  <button title={text.table.openTarget} type="button">
+                  <button
+                    disabled={!item.targetPath.trim()}
+                    onClick={() => void revealPath(item.targetPath)}
+                    title={text.table.openTarget}
+                    type="button"
+                  >
                     <ExternalLink size={15} />
                   </button>
                   <button title={item.readonlyReason ?? text.table.details} type="button">
                     <Info size={15} />
                   </button>
                   <button
-                    disabled={!item.editable}
+                    disabled={!item.editable || isSystemManaged(item)}
                     onClick={() => onRemove(item)}
                     title={text.table.remove}
                     type="button"
@@ -98,13 +122,29 @@ export function StartupTable({ items, onRemove, onToggleEnabled }: StartupTableP
   );
 }
 
+function riskFlagLabel(flag: string, text: Translation) {
+  const labels: Record<string, string> = {
+    command_parse_failed: text.risks.commandParseFailed,
+    missing_target: text.risks.missingTarget,
+    system_component_impersonation: text.risks.systemComponentImpersonation,
+  };
+  return labels[flag] ?? text.risks.unknown(flag);
+}
+
+function isSystemManaged(item: StartupItem) {
+  return item.source.startsWith("service_") || item.source.startsWith("task_");
+}
+
 function sourceLabel(source: string, text: Translation) {
   const labels: Record<string, string> = {
     registry_run: text.sources.registryRun,
     registry_run_once: text.sources.registryRunOnce,
     startup_folder: text.sources.startupFolder,
-    service_readonly: text.sources.serviceReadonly,
-    task_readonly: text.sources.taskReadonly,
+    service_system: text.sources.serviceSystem,
+    service_resource: text.sources.serviceResource,
+    service_third_party: text.sources.serviceThirdParty,
+    task_system: text.sources.taskSystem,
+    task_third_party: text.sources.taskThirdParty,
     app_config_readonly: text.sources.appConfigReadonly,
     managed: text.sources.managedShort,
   };
