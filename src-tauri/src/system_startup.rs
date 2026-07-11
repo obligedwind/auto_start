@@ -86,21 +86,41 @@ struct TaskRecord {
 }
 
 fn scan_tasks(items: &mut Vec<StartupItem>, timestamp: &str) {
-    let script = r#"$ErrorActionPreference='SilentlyContinue'; @(
-Get-ScheduledTask | ForEach-Object {
+    let script = r#"[Console]::OutputEncoding=[System.Text.UTF8Encoding]::new($false)
+$ErrorActionPreference='Stop'
+try { @(
+Get-ScheduledTask -ErrorAction Stop | ForEach-Object {
   $a=$_.Actions | Select-Object -First 1
   [pscustomobject]@{TaskName=$_.TaskName;TaskPath=$_.TaskPath;State=[string]$_.State;Execute=[string]$a.Execute;Arguments=[string]$a.Arguments}
-}) | ConvertTo-Json -Compress -Depth 3"#;
+}) | ConvertTo-Json -Compress -Depth 3
+} catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }"#;
     let Ok(output) = Command::new("powershell.exe")
         .args(["-NoProfile", "-NonInteractive", "-Command", script])
         .output()
     else {
+        push_task_error(items, "failed to start Windows PowerShell", timestamp);
         return;
     };
     if !output.status.success() {
+        let error = decode_powershell_output(&output.stderr);
+        push_task_error(
+            items,
+            if error.trim().is_empty() {
+                "Windows denied scheduled-task enumeration"
+            } else {
+                error.trim()
+            },
+            timestamp,
+        );
         return;
     }
-    let Ok(records) = serde_json::from_slice::<Vec<TaskRecord>>(&output.stdout) else {
+    let json = decode_powershell_output(&output.stdout);
+    let Ok(records) = serde_json::from_str::<Vec<TaskRecord>>(&json) else {
+        push_task_error(
+            items,
+            "PowerShell returned invalid scheduled-task data",
+            timestamp,
+        );
         return;
     };
     for task in records {
@@ -135,6 +155,41 @@ Get-ScheduledTask | ForEach-Object {
             last_seen_at: timestamp.to_string(),
         });
     }
+}
+
+fn decode_powershell_output(bytes: &[u8]) -> String {
+    if bytes.starts_with(&[0xff, 0xfe]) || (bytes.len() >= 4 && bytes[1] == 0 && bytes[3] == 0) {
+        let start = usize::from(bytes.starts_with(&[0xff, 0xfe])) * 2;
+        let utf16 = bytes[start..]
+            .chunks_exact(2)
+            .map(|chunk| u16::from_le_bytes([chunk[0], chunk[1]]))
+            .collect::<Vec<_>>();
+        String::from_utf16_lossy(&utf16)
+    } else {
+        String::from_utf8_lossy(bytes).into_owned()
+    }
+}
+
+fn push_task_error(items: &mut Vec<StartupItem>, message: &str, timestamp: &str) {
+    items.push(StartupItem {
+        id: "task-scan:error".to_string(),
+        name: "Scheduled task scan failed".to_string(),
+        source: "task_scan_error".to_string(),
+        scope: "machine".to_string(),
+        target_path: String::new(),
+        raw_command: message.to_string(),
+        args: Vec::new(),
+        working_directory: String::new(),
+        enabled: false,
+        editable: false,
+        readonly_reason: Some(message.to_string()),
+        launch_mode: "default".to_string(),
+        delay_seconds: 0,
+        order_index: 0,
+        risk_flags: Vec::new(),
+        managed_by_auto_start: false,
+        last_seen_at: timestamp.to_string(),
+    });
 }
 
 pub fn set_enabled(id: &str, enabled: bool) -> Result<(), Box<dyn Error>> {

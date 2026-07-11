@@ -35,6 +35,7 @@ const zh = {
     serviceThirdParty: "\u7b2c\u4e09\u65b9\u8f6f\u4ef6\u670d\u52a1",
     taskSystem: "Microsoft \u8ba1\u5212\u4efb\u52a1",
     taskThirdParty: "\u7b2c\u4e09\u65b9\u8ba1\u5212\u4efb\u52a1",
+    taskScanError: "\u8ba1\u5212\u4efb\u52a1\u626b\u63cf\u9519\u8bef",
     appConfigReadonly: "\u5e94\u7528\u914d\u7f6e",
     managed: "Auto Start \u7ba1\u7406",
     managedShort: "Auto Start",
@@ -51,6 +52,7 @@ const zh = {
     taskPermissionRequired:
       "\u5f53\u524d Windows \u6743\u9650\u65e0\u6cd5\u679a\u4e3e\u8ba1\u5212\u4efb\u52a1\uff1b\u670d\u52a1\u4ecd\u53ef\u663e\u793a\uff0c\u8ba1\u5212\u4efb\u52a1\u9700\u8981\u7ba1\u7406\u5458\u6a21\u5f0f\u3002",
     restartAsAdmin: "\u4ee5\u7ba1\u7406\u5458\u8eab\u4efd\u91cd\u542f",
+    taskScanFailed: "\u8ba1\u5212\u4efb\u52a1\u626b\u63cf\u5931\u8d25",
     removeTitle: "\u79fb\u9664\u81ea\u542f\u52a8\u8bb0\u5f55",
     removeMessage: (name: string) =>
       `\u79fb\u9664\u201c${name}\u201d\u7684\u81ea\u542f\u52a8\u8bb0\u5f55\uff1f\u76ee\u6807\u7a0b\u5e8f\u6587\u4ef6\u4e0d\u4f1a\u88ab\u5220\u9664\u3002`,
@@ -171,6 +173,7 @@ const en: typeof zh = {
     serviceThirdParty: "Third-party software service",
     taskSystem: "Microsoft scheduled task",
     taskThirdParty: "Third-party scheduled task",
+    taskScanError: "Scheduled-task scan error",
     appConfigReadonly: "App config",
     managed: "Auto Start managed",
     managedShort: "Auto Start",
@@ -187,6 +190,7 @@ const en: typeof zh = {
     taskPermissionRequired:
       "Windows denied scheduled-task enumeration. Services remain visible; scheduled tasks require administrator mode.",
     restartAsAdmin: "Restart as administrator",
+    taskScanFailed: "Scheduled-task scan failed",
     removeTitle: "Remove startup record",
     removeMessage: (name: string) =>
       `Remove the startup record for "${name}"? The target program file will not be deleted.`,
