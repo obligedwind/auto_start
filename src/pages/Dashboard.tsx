@@ -3,6 +3,8 @@ import { ConfirmDialog } from "../components/ConfirmDialog";
 import { StartupTable } from "../components/StartupTable";
 import { useI18n } from "../lib/i18n";
 import { StartupItem, useStartupStore } from "../stores/startupStore";
+import { isElevated, restartAsAdmin } from "../lib/tauriApi";
+import { useSettingsStore } from "../stores/settingsStore";
 
 export function Dashboard() {
   const text = useI18n();
@@ -17,10 +19,15 @@ export function Dashboard() {
     stats,
   } = useStartupStore();
   const [pendingRemove, setPendingRemove] = useState<StartupItem | null>(null);
+  const [elevated, setElevated] = useState(false);
+  const showScheduledTasks = useSettingsStore(
+    (state) => state.settings.showScheduledTasks,
+  );
 
   useEffect(() => {
     void refresh();
     startWatching();
+    void isElevated().then(setElevated).catch(() => setElevated(false));
   }, [refresh, startWatching]);
 
   return (
@@ -35,6 +42,14 @@ export function Dashboard() {
       {(isLoading || error) && (
         <div className={error ? "scan-banner error" : "scan-banner"}>
           {error ? `${text.dashboard.operationFailed}: ${error}` : text.dashboard.scanning}
+        </div>
+      )}
+      {showScheduledTasks && !elevated && (
+        <div className="scan-banner permission-banner">
+          <span>{text.dashboard.taskPermissionRequired}</span>
+          <button onClick={() => void restartAsAdmin()} type="button">
+            {text.dashboard.restartAsAdmin}
+          </button>
         </div>
       )}
       <StartupTable

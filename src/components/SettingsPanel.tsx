@@ -1,10 +1,25 @@
 import { useEffect } from "react";
 import { useI18n } from "../lib/i18n";
 import { useSettingsStore } from "../stores/settingsStore";
+import { useStartupStore } from "../stores/startupStore";
+import { isElevated, restartAsAdmin } from "../lib/tauriApi";
 
 export function SettingsPanel() {
   const text = useI18n();
-  const { error, load, settings, update } = useSettingsStore();
+  const { error, isLoading, load, settings, update } = useSettingsStore();
+  const refreshStartupItems = useStartupStore((state) => state.refresh);
+
+  async function updateDiscoverySetting(patch: Parameters<typeof update>[0]) {
+    await update(patch);
+    await refreshStartupItems();
+  }
+
+  async function updateTaskDiscovery(enabled: boolean) {
+    await updateDiscoverySetting({ showScheduledTasks: enabled });
+    if (enabled && !(await isElevated())) {
+      await restartAsAdmin();
+    }
+  }
 
   useEffect(() => {
     void load();
@@ -37,23 +52,27 @@ export function SettingsPanel() {
       </label>
       <label className="setting-row">
         <span>
-          <strong>{text.settings.systemTitle}</strong>
-          <small>{text.settings.systemDesc}</small>
+          <strong>{text.settings.servicesTitle}</strong>
+          <small>{text.settings.servicesDesc}</small>
         </span>
         <input
-          checked={settings.showSystemItems}
-          onChange={(event) => void update({ showSystemItems: event.target.checked })}
+          checked={settings.showServices}
+          disabled={isLoading}
+          onChange={(event) =>
+            void updateDiscoverySetting({ showServices: event.target.checked })
+          }
           type="checkbox"
         />
       </label>
       <label className="setting-row">
         <span>
-          <strong>{text.settings.advancedTitle}</strong>
-          <small>{text.settings.advancedDesc}</small>
+          <strong>{text.settings.tasksTitle}</strong>
+          <small>{text.settings.tasksDesc}</small>
         </span>
         <input
-          checked={settings.showServicesAndTasks}
-          onChange={(event) => void update({ showServicesAndTasks: event.target.checked })}
+          checked={settings.showScheduledTasks}
+          disabled={isLoading}
+          onChange={(event) => void updateTaskDiscovery(event.target.checked)}
           type="checkbox"
         />
       </label>

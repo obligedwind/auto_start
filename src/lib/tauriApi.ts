@@ -15,6 +15,10 @@ export function restartAsAdmin() {
   return invoke<void>("restart_as_admin");
 }
 
+export function revealPath(path: string) {
+  return invoke<void>("reveal_path", { path });
+}
+
 export function enableStartupItem(id: string) {
   return invoke<StartupItem[]>("enable_startup_item", { id });
 }

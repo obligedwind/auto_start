@@ -15,6 +15,7 @@ use crate::managed_launch;
 use crate::risk::detect_risk_flags;
 use crate::startup_approved::{self, StartupApprovedScope, StartupApprovedSource};
 use crate::startup_folder;
+use crate::{settings, system_startup};
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -62,6 +63,12 @@ pub fn scan_startup_items() -> Result<Vec<StartupItem>, Box<dyn Error>> {
     scan_startup_folders(&mut items, &last_seen_at);
     scan_managed_launches(&mut items, &last_seen_at);
     scan_app_config_sources(&mut items, &last_seen_at);
+    let app_settings = settings::get_settings();
+    system_startup::scan(
+        &mut items,
+        app_settings.show_services,
+        app_settings.show_scheduled_tasks,
+    );
 
     items.sort_by(|left, right| {
         left.source
