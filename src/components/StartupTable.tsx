@@ -145,6 +145,7 @@ function sourceLabel(source: string, text: Translation) {
     service_third_party: text.sources.serviceThirdParty,
     task_system: text.sources.taskSystem,
     task_third_party: text.sources.taskThirdParty,
+    task_scan_error: text.sources.taskScanError,
     app_config_readonly: text.sources.appConfigReadonly,
     managed: text.sources.managedShort,
   };

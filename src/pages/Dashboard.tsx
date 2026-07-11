@@ -10,6 +10,7 @@ export function Dashboard() {
   const text = useI18n();
   const {
     error,
+    items,
     filteredItems,
     isLoading,
     refresh,
@@ -42,6 +43,11 @@ export function Dashboard() {
       {(isLoading || error) && (
         <div className={error ? "scan-banner error" : "scan-banner"}>
           {error ? `${text.dashboard.operationFailed}: ${error}` : text.dashboard.scanning}
+        </div>
+      )}
+      {items.find((item) => item.source === "task_scan_error") && (
+        <div className="scan-banner error">
+          {text.dashboard.taskScanFailed}: {items.find((item) => item.source === "task_scan_error")?.rawCommand}
         </div>
       )}
       {showScheduledTasks && !elevated && (
